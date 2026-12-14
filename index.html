@@ -1,0 +1,319 @@
+<!-- BR4YN -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Rally Asturias</title>
+<meta name="claude:search" content="App de móvil con los rallies de Asturias: próximos rallies, podio del mes con tiempos y coches, tramos con zonas de público y botón para llegar con Google Maps, pilotos favoritos y avisos. Estilo de carreras oscuro con rojo y botones metálicos con relieve.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="manifest" href="manifest.json">
+<style>
+/* VOICE occasion, deporte de motor, agresivo
+   IDEA pantalla de cronometraje de rally: negro, rojo, números de crono, bandera a cuadros
+   PICTURE podio y mapa del tramo dibujados grandes
+   COLOUR negro #0d0d0f, rojo #e10600, blanco, verde lima #c8f700 para diferencias y horas
+   TYPE Noto Sans negrita cursiva en mayúsculas + DejaVu Mono para tiempos
+   LAYOUT una columna de móvil, filtros arriba, navegación fija abajo */
+:root{color-scheme:dark;--bg:#0d0d0f;--ink:#fff;--c1:#e10600;--rojo:var(--c1);--rojo2:color-mix(in srgb,var(--c1),#fff 12%);--cl:color-mix(in srgb,var(--c1),#fff 22%);--cp:color-mix(in srgb,var(--c1),#fff 68%);--cd:color-mix(in srgb,var(--c1),#000 30%);--cdd:color-mix(in srgb,var(--c1),#000 58%);--g45:color-mix(in srgb,var(--c1) 45%,transparent);--g25:color-mix(in srgb,var(--c1) 25%,transparent);--g18:color-mix(in srgb,var(--c1) 18%,transparent);--g90:color-mix(in srgb,var(--c1) 90%,transparent);--lima:#c8f700;--gris:#aaa;--panel:#18181b}
+@property --a{syntax:'<angle>';inherits:false;initial-value:20deg}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.4 "Noto Sans",Roboto,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background-image:radial-gradient(circle at 100% 0,var(--g18),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 9px);background-attachment:fixed}
+#app{max-width:560px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+a{color:inherit;text-decoration:none}
+.logo{text-align:center;padding:16px 0 12px}
+.logo b{font-size:26px;font-weight:900;font-style:italic;letter-spacing:1px}
+.logo b span{background:var(--rojo);padding:0 8px;margin-left:4px;transform:skew(-12deg);display:inline-block}
+h1{font-size:24px;font-weight:900;text-transform:uppercase;font-style:italic;line-height:1.1}
+h2{font-size:17px;font-weight:900;text-transform:uppercase;font-style:italic;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:5px;height:18px;background:var(--rojo);transform:skew(-12deg);flex:none}
+h3{font-size:19px;font-weight:800}
+.cab{padding:16px 0 4px}.cab p{color:#999;font-size:14px}
+.volver{background:none;border:0;color:#bbb;font:inherit;font-size:15px;padding:6px 0;cursor:pointer}
+.dato{font-size:15px;color:var(--gris);margin-top:4px}
+.vacio{color:#bbb;font-size:15px;padding:4px 2px}
+.mono{font-family:"DejaVu Sans Mono",ui-monospace,monospace;white-space:nowrap}
+/* botón con esquinas cortadas y franjas que giran */
+.bt{--c:11px;display:block;width:100%;border:0;background:none;font:inherit;color:inherit;cursor:pointer;margin-top:10px;filter:drop-shadow(0 0 5px var(--g45));-webkit-tap-highlight-color:transparent}
+.bt .o,.bt .i{display:block;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.bt .o{padding:2px;background:conic-gradient(from var(--a),var(--cl) 0deg 34deg,#45454c 64deg 176deg,var(--cl) 180deg 214deg,#45454c 244deg 356deg,var(--cl))}
+.bt .i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 7px),linear-gradient(160deg,#323238,#17171b);padding:13px 8px;text-align:center;font-weight:900;font-style:italic;text-transform:uppercase;font-size:16px;color:#eee;line-height:1.15}
+.bt.r .o,.bt.on .o{background:conic-gradient(from var(--a),var(--cp) 0deg 34deg,var(--rojo2) 64deg 176deg,var(--cp) 180deg 214deg,var(--rojo2) 244deg 356deg,var(--cp))}
+.bt.r .i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px),linear-gradient(160deg,var(--cl),var(--cd));color:#fff}
+.bt.w .i{background:repeating-linear-gradient(135deg,rgba(0,0,0,.04) 0 2px,transparent 2px 7px),linear-gradient(#fff,#c9c9cf);color:#111;text-shadow:0 1px 0 #fff}
+.bt.rel{filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 5px var(--g45))}
+.bt.rel .i{text-shadow:0 2px 2px rgba(0,0,0,.7);background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#5a5a63 0%,#3a3a41 45%,#26262b 55%,#1b1b1f 100%);
+ box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.55),inset 3px 0 0 rgba(255,255,255,.08),inset -3px 0 0 rgba(0,0,0,.35)}
+.bt.rel.on .i,.bt.rel.r .i{color:#fff;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,var(--cl) 0%,var(--c1) 45%,var(--cd) 55%,var(--cdd) 100%)}
+.bt.rel.w .i{color:#111;text-shadow:0 1px 0 #fff;background:repeating-linear-gradient(135deg,rgba(0,0,0,.04) 0 2px,transparent 2px 7px),linear-gradient(#fff,#c9c9cf)}
+.bt.spin{animation:vuelta .7s ease-out}
+@keyframes vuelta{from{--a:20deg}to{--a:380deg}}
+.bt.spin,.bt.rel.spin{filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 14px var(--c1))}
+@media (prefers-reduced-motion:reduce){.bt.spin{animation:none}}
+.bt:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bt.off{opacity:.35;pointer-events:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2 .bt{margin:0}.grid2 .bt .i{min-height:58px;display:flex;align-items:center;justify-content:center}
+.fila{display:flex;gap:8px;margin-top:9px}.fila .bt{margin:0;flex:1}.fila .bt .i{font-size:14px;padding:11px 4px}
+/* tarjeta */
+.card{--c:14px;filter:drop-shadow(0 0 4px var(--g25));margin-bottom:12px}
+.card>.o,.card>.o>.i{clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.card>.o{padding:1.5px;background:linear-gradient(135deg,var(--cl) 0 7%,#3a3a40 16% 84%,var(--cl) 93%)}
+.card>.o>.i{background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 8px),linear-gradient(160deg,#202024,#121215);padding:13px 14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border:1px solid #555;color:#ccc;margin:8px 6px 0 0;text-transform:uppercase;transform:skew(-10deg)}
+.chip.n{background:var(--rojo);border-color:var(--rojo);color:#fff;margin:0}
+.pod{display:grid;grid-template-columns:42px 1fr;gap:8px}
+.pos{font-size:30px;font-weight:900;font-style:italic;color:var(--rojo2);line-height:1}
+.nom{font-size:16px;font-weight:900;text-transform:uppercase}
+.cop{font-size:13px;color:#999}
+.t{font-size:18px;font-weight:900}
+.coche{font-size:13px;color:var(--gris);margin-top:3px;text-transform:uppercase}
+.dif{color:var(--lima);font-size:13px}
+.tag{border:1px solid #555;padding:0 5px;font-size:11px;margin-left:4px;color:#ccc}
+.mapa{margin-top:10px;background:#141416;border:1px solid #2a2a2e}
+.mapa svg{display:block;width:100%;height:auto}
+.horas{font-size:14px;color:#ddd;margin:8px 0}.horas b{color:#fff}.cierre{color:var(--lima);font-weight:800}
+.punto{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.punto h4{font-size:15px;font-weight:900;text-transform:uppercase;font-style:italic;color:var(--cl)}
+.punto p{font-size:14px;color:#ddd}
+.punto .bt{margin:0;flex:0 0 108px}.punto .bt .i{padding:11px 4px}
+.pil{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;text-transform:uppercase}
+.pil small{display:block;color:#999;font-size:12px;font-weight:600}
+.num{display:inline-block;background:#fff;color:#000;font-weight:900;padding:0 6px;margin-right:6px;font-size:14px;transform:skew(-10deg)}
+.est{background:none;border:0;font-size:32px;color:#444;cursor:pointer;padding:0 4px;line-height:1}.est.on{color:var(--cl)}
+.aviso-p{margin-top:8px}
+.paso{display:grid;grid-template-columns:36px 1fr;gap:8px}
+.ok{color:var(--lima);font-weight:800}
+.msg{font-size:14px;color:#ddd;margin-top:8px;min-height:1.2em}
+.pie{font-size:12px;color:#777;text-align:center;margin-top:22px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;border-top:1px solid #2a2a2e;background:#111113;padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+nav a{flex:1;text-align:center;padding:9px 0 12px;font-size:13px;font-weight:700;color:#777}
+nav a b{display:block;font-size:22px;filter:grayscale(1)}
+nav a.on{color:var(--cl)}nav a.on b{filter:none}
+
+.colores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 14px;margin-top:6px}
+.col{border:3px solid #333;border-radius:50%;aspect-ratio:1;cursor:pointer;position:relative;box-shadow:inset 0 4px 0 rgba(255,255,255,.3),inset 0 -5px 0 rgba(0,0,0,.4)}
+.col.on{border-color:#fff;box-shadow:0 0 12px var(--c1),inset 0 4px 0 rgba(255,255,255,.3)}
+.col span{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:12px;color:#bbb}
+</style>
+</head>
+<body>
+
+
+<div id="app"></div>
+<nav id="nav">
+ <a href="#inicio" data-v="inicio"><b>🏠</b>Inicio</a>
+ <a href="#favoritos" data-v="favoritos"><b>⭐</b>Favoritos</a>
+ <a href="#avisos" data-v="avisos"><b>🔔</b>Avisos</a>
+</nav>
+
+<script type="application/json" id="datos">
+{"actualizado":"2026-12-14","proximos":[],"resultados":[
+ {"id":"cangas-2026","nombre":"37º Rally Cangas – Contratas Souto","fecha":"2026-12-05","lugar":"Cangas del Narcea","tipo":"campeonato",
+  "fuente":"https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/",
+  "podio":[
+   {"pos":1,"piloto":"Alberto Ordóñez","copiloto":"Pablo Sánchez","coche":"Lancia Ypsilon HF","categoria":"Rally2","tiempo":"1:03:47.3","dif":"",
+    "ficha":"https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"},
+   {"pos":2,"piloto":"David Rodríguez","copiloto":"Javier Fernández","coche":"","categoria":"","tiempo":"","dif":"",
+    "ficha":"https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"},
+   {"pos":3,"piloto":"José Manuel Martínez","copiloto":"Irene Serrano","coche":"","categoria":"","tiempo":"","dif":"",
+    "ficha":"https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"}],
+  "tramos":[],"inscritos":[]}
+]}
+</script>
+
+<script>
+{
+const TOPIC='rallyasturias-37bd0996';
+const PLAY='https://play.google.com/store/apps/details?id=io.heckel.ntfy';
+const COLORES=[['rojo','Rojo','#e10600'],['azul','Azul','#1e6bff'],['verde','Verde','#00b34a'],['naranja','Naranja','#ff6a00'],['amarillo','Amarillo','#e0a800'],['morado','Morado','#8a2be2'],['rosa','Rosa','#ff2d8a'],['cian','Cian','#00a6c8']];
+const TIPOS={grande:'Grande',campeonato:'Campeonato de Asturias',pequeno:'Pequeño'};
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const app=document.getElementById('app');
+let D={proximos:[],resultados:[]};
+let filtro='todos';
+const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lee=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+filtro=lee('filtro','todos');
+let favs=lee('favs',[]);
+let color=lee('color','rojo');
+const ponColor=k=>{const c=(COLORES.find(x=>x[0]===k)||COLORES[0])[2];document.documentElement.style.setProperty('--c1',c);const m=document.querySelector('meta[name=theme-color]');};
+ponColor(color);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fecha=f=>{const[y,m,d]=f.split('-').map(Number);const x=new Date(y,m-1,d);return {x,txt:`${DIAS[x.getDay()]} ${d} de ${MESES[m-1]}`,corta:`${d} de ${MESES[m-1]}`}};
+const hoy=new Date();
+const mesActual=r=>{const{x}=fecha(r.fecha);return x.getFullYear()===hoy.getFullYear()&&x.getMonth()===hoy.getMonth()};
+const pasa=r=>filtro==='todos'||r.tipo===filtro;
+const ntfyIntent=t=>`intent://ntfy.sh/${t}#Intent;scheme=ntfy;package=io.heckel.ntfy;S.browser_fallback_url=${encodeURIComponent(PLAY)};end`;
+const maps=p=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(p.lat!=null?`${p.lat},${p.lng}`:`${p.nombre}, ${p.lugar||'Asturias'}`);
+const bt=(txt,cls='',attr='')=>`<button class="bt ${cls}" ${attr}><span class="o"><span class="i">${txt}</span></span></button>`;
+const btA=(txt,href,cls='')=>`<a class="bt ${cls}" href="${href}" target="_blank" rel="noopener"><span class="o"><span class="i">${txt}</span></span></a>`;
+const card=h=>`<div class="card"><div class="o"><div class="i">${h}</div></div></div>`;
+const todos=()=>[...D.proximos,...D.resultados];
+const busca=id=>todos().find(r=>r.id===id);
+
+function inicio(){
+ const F=[['todos','Todos'],['grande','Grandes'],['campeonato','Campeonato<br>de Asturias'],['pequeno','Pequeños']];
+ const prox=D.proximos.filter(pasa).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const res=D.resultados.filter(r=>mesActual(r)&&pasa(r));
+ const mes=MESES[hoy.getMonth()];
+ return `<div class="logo"><b>RALLY<span>ASTURIAS</span></b></div>
+ <div class="grid2">${F.map(([k,t])=>bt(t,'rel'+(filtro===k?' on':''),`data-filtro="${k}"`)).join('')}</div>
+ <h2>Próximos rallies</h2>
+ ${prox.length?prox.map(r=>card(`<div class="top"><h3>${esc(r.nombre)}</h3>${r.nuevo?'<span class="chip n">NUEVO</span>':''}</div>
+   <div class="dato">📅 ${fecha(r.fecha).txt} · 📍 ${esc(r.lugar)}</div>
+   <span class="chip">${TIPOS[r.tipo]||''}</span>${r.tramos?.length?`<span class="chip">${r.tramos.length} tramos</span>`:''}
+   ${bt('Ver rally ›','r rel',`data-ir="rally-${esc(r.id)}"`)}`)).join('')
+  :card('<div class="vacio">Todavía no hay rallies anunciados. En cuanto la Federación publique uno nuevo, te llegará un aviso.</div>')}
+ <h2>Resultados de ${mes}</h2>
+ ${res.length?res.map(r=>{const g=r.podio?.[0];return card(`<h3>${esc(r.nombre)}</h3>
+   <div class="dato">🏁 Celebrado el ${fecha(r.fecha).corta} · ${esc(r.lugar)}</div>
+   ${g?`<div class="dato" style="color:#fff;font-weight:800">🥇 ${esc(g.piloto).toUpperCase()}${g.tiempo?` · <span class="mono">${esc(g.tiempo)}</span>`:''}</div>`:''}
+   <span class="chip">${TIPOS[r.tipo]||''}</span>
+   ${bt('Ver podio ›','w rel',`data-ir="rally-${esc(r.id)}"`)}`)}).join('')
+  :card(`<div class="vacio">Este mes aún no se ha celebrado ningún rally${filtro!=='todos'?' de este tipo':''}.</div>`)}
+ <p class="pie">Datos de la Federación de Automovilismo del Principado de Asturias y A Todo Motor · actualizado ${esc(D.actualizado||'')}</p>`;
+}
+
+function rally(r){
+ if(!r)return `<div class="vacio" style="padding-top:30px">Este rally ya no está en la lista.</div>`;
+ const hecho=r.podio?.length;
+ const podio=hecho?`<h2>Podio final</h2>`+r.podio.map(p=>card(`<div class="pod"><div class="pos">${String(p.pos).padStart(2,'0')}</div><div>
+   <div class="top"><span class="nom">${esc(p.piloto)}</span><span class="t mono">${esc(p.tiempo)||'—'}</span></div>
+   <div class="cop">Copiloto: ${esc(p.copiloto)||'—'}</div>
+   <div class="top"><span class="coche">${p.coche?esc(p.coche):'Coche pendiente de la clasificación oficial'}${p.categoria?`<span class="tag">${esc(p.categoria)}</span>`:''}</span><span class="dif mono">${esc(p.dif)}</span></div>
+   <div class="fila">${url(p.ficha)?btA('📄 Ver ficha',url(p.ficha),'r'):bt('📄 Ver ficha','r off')}
+   ${btA('▶ Vídeo',url(p.video)||'https://www.youtube.com/results?search_query='+encodeURIComponent(`${r.nombre} ${p.piloto}`),'w')}</div></div></div>`)).join(''):'';
+ return `<div class="cab"><button class="volver" data-ir="inicio">‹ Volver</button><h1>${esc(r.nombre)}</h1>
+  <p>${fecha(r.fecha).txt} · ${esc(r.lugar)} · ${TIPOS[r.tipo]||''}</p></div>
+  ${podio}
+  ${!hecho?card(`<div class="dato">${fecha(r.fecha).x<hoy?'Ya se ha celebrado. Los tiempos aún no están en la app: pulsa «Ver en la web oficial» para ver la crónica.':'Rally por celebrar. Aquí saldrá el podio en cuanto termine.'}</div>`):''}
+  ${bt('🗺️ Tramos y recorrido','',`data-ir="tramos-${esc(r.id)}"`)}
+  ${bt('👥 Todos los pilotos','',`data-ir="pilotos-${esc(r.id)}"`)}
+  ${url(r.fuente)?btA('🌐 Ver en la web oficial',url(r.fuente)):''}`;
+}
+
+const TIPOP=[['publico','👀 Zonas de público'],['aparcamiento','🅿️ Aparcamientos'],['salida','🚦 Salida del tramo'],['especial','⭐ Zonas especiales']];
+let abierto=0,tipoP='publico';
+function dibujo(t){
+ const pts=[...(t.ruta||[])];const todos=[];TIPOP.forEach(([k])=>(t.puntos?.[k]||[]).forEach(p=>p.lat!=null&&todos.push(p)));
+ const all=[...pts.map(([a,b])=>({lat:a,lng:b})),...todos];
+ if(!all.length)return '';
+ const la=all.map(p=>p.lat),lo=all.map(p=>p.lng);const W=358,H=170,m=22;
+ const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
+ const sx=v=>m+(x1===x0?.5:(v-x0)/(x1-x0))*(W-2*m),sy=v=>H-m-(y1===y0?.5:(v-y0)/(y1-y0))*(H-2*m);
+ const ruta=pts.length>1?`<polyline points="${pts.map(([a,b])=>sx(b)+','+sy(a)).join(' ')}" fill="none" style="stroke:var(--c1)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+ const vis=(t.puntos?.[tipoP]||[]).filter(p=>p.lat!=null);
+ return `<div class="mapa"><svg viewBox="0 0 ${W} ${H}">${ruta}${vis.map((p,i)=>`<circle cx="${sx(p.lng)}" cy="${sy(p.lat)}" r="11" fill="#c8f700"/><text x="${sx(p.lng)}" y="${sy(p.lat)+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#000">${i+1}</text>`).join('')}</svg></div>`;
+}
+function tramos(r){
+ if(!r)return rally(r);
+ const T=r.tramos||[];
+ return `<div class="cab"><button class="volver" data-ir="rally-${esc(r.id)}">‹ Volver</button><h1>Tramos del rally</h1><p>${esc(r.nombre)} · ${fecha(r.fecha).corta}</p></div>
+ ${T.length?T.map((t,i)=>{const on=i===abierto;const lista=t.puntos?.[tipoP]||[];
+  return bt(`<span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(t.codigo)} · ${esc(t.nombre)}${t.km?` · ${esc(t.km)} km`:''}</span><span>${on?'▲':'▼'}</span></span>`,on?'on rel':'rel',`data-tramo="${i}"`)+
+  (on?`${dibujo(t)}
+   <div class="horas">${t.pasadas?.length?'⏱ '+t.pasadas.map((h,j)=>`${j+1}.ª pasada <b class="mono">${esc(h)}</b>`).join(' · '):''}${t.cierre?` · <span class="cierre">⛔ Cierre ${esc(t.cierre)}</span>`:''}</div>
+   <h2>¿A dónde quieres ir?</h2>
+   <div class="grid2">${TIPOP.map(([k,n])=>bt(n,'rel'+(k===tipoP?' on':'')+((t.puntos?.[k]||[]).length?'':' off'),`data-tipop="${k}"`)).join('')}</div>
+   <div style="margin-top:12px">${lista.length?lista.map((p,j)=>card(`<div class="punto"><div><h4>${j+1} · ${esc(p.nombre)}</h4><p>${esc(p.desc)}</p></div>${btA('📍 Ir',esc(maps({...p,lugar:r.lugar})),'r')}</div>`)).join('')
+    :card('<div class="vacio">La organización no ha publicado puntos de este tipo para este tramo.</div>')}</div>`:'')}).join('')
+ :card('<div class="vacio">La organización todavía no ha publicado los tramos de este rally. En cuanto salgan, aparecerán aquí con su mapa y las zonas para verlo.</div>')}`;
+}
+
+function filaPiloto(p){const on=favs.includes(p.piloto);
+ return card(`<div class="pil"><div>${p.num?`<span class="num">${esc(p.num)}</span>`:''}${esc(p.piloto)}<small>${esc(p.coche)}${p.categoria?' · '+esc(p.categoria):''}</small></div>
+  <button class="est${on?' on':''}" data-fav="${esc(p.piloto)}" aria-label="Favorito">★</button></div>
+  ${on?`<div class="aviso-p">${btA('🔔 Avisarme cuando corra',ntfyIntent(TOPIC+'-p-'+slug(p.piloto)),'r')}</div>`:''}`);}
+function pilotos(r){
+ if(!r)return rally(r);
+ const L=r.inscritos||[];
+ return `<div class="cab"><button class="volver" data-ir="rally-${esc(r.id)}">‹ Volver</button><h1>Pilotos inscritos ${L.length?`(${L.length})`:''}</h1><p>${esc(r.nombre)}</p></div>
+ <p class="dato" style="margin:10px 0">Toca la estrella para seguir a un piloto. Después pulsa «Avisarme cuando corra» una vez.</p>
+ ${L.length?L.map(filaPiloto).join(''):card('<div class="vacio">La lista de inscritos de este rally no está publicada.</div>')}`;
+}
+function favoritos(){
+ const vistos={};todos().forEach(r=>(r.inscritos||[]).concat(r.podio||[]).forEach(p=>{if(favs.includes(p.piloto))vistos[p.piloto]=vistos[p.piloto]||{...p}}));
+ favs.forEach(n=>vistos[n]=vistos[n]||{piloto:n,coche:''});
+ const corre=n=>D.proximos.filter(r=>(r.inscritos||[]).some(p=>p.piloto===n));
+ return `<div class="cab"><h1>⭐ Favoritos</h1><p>Los pilotos que sigues</p></div>
+ ${favs.length?favs.map(n=>{const c=corre(n);return filaPiloto(vistos[n])+(c.length?`<p class="dato ok" style="margin:-6px 0 12px">Corre en: ${c.map(r=>esc(r.nombre)).join(', ')}</p>`:'')}).join('')
+ :card('<div class="vacio">Aún no sigues a ningún piloto. Entra en un rally, pulsa «Todos los pilotos» y toca la estrella.</div>')}`;
+}
+function avisos(){
+ const act=lee('avisosOk',false);
+ const paso=(n,t,d)=>card(`<div class="paso"><div class="pos">${n}</div><div><b>${t}</b><div class="dato">${d}</div></div></div>`);
+ const inst=matchMedia('(display-mode: standalone)').matches;
+ return `<div class="cab"><h1>📲 Poner la app en el móvil</h1><p>Para tenerla con su icono, como cualquier otra app</p></div>
+ ${inst?card('<div class="dato ok">✔ La app ya está en la pantalla de inicio.</div>')
+ :bt('📲 Poner icono en el móvil','r rel','id="instalar"')+'<div class="msg" id="msgi"></div>'}
+ <div class="cab" style="margin-top:14px"><h1>🔔 Activar avisos</h1><p>Solo hay que hacerlo una vez</p></div>
+ ${card('<div class="dato" style="color:#fff"><span class="ok">✔ Gratis.</span> ntfy no pide cuenta, ni correo, ni Gmail, ni pagar nada. Solo instalar y pulsar «Suscribirse».</div>')}
+ ${card(`<div class="top"><h3 style="font-size:17px">Estado de los avisos</h3>${act?'<span class="chip ok" style="margin:0;border-color:#c8f700">✔ ACTIVADOS</span>':'<span class="chip" style="margin:0">SIN ACTIVAR</span>'}</div>
+  <div class="dato">${act?'Te llegarán aunque la app esté cerrada.':'Sigue los pasos de abajo.'}</div>`)}
+ <h2>Cómo se hace</h2>
+ ${paso(1,'Pulsa el botón grande «Activar avisos»','Se abre la Play Store con la app ntfy (gratis). Pulsa «Instalar».')}
+ ${paso(2,'Vuelve aquí y púlsalo otra vez','Se abre ntfy. Pulsa «Suscribirse».')}
+ ${paso(3,'Pulsa «Permitir»','El móvil pregunta si ntfy puede mandar avisos. ¡Listo!')}
+ <a class="bt r rel" id="activar" href="${ntfyIntent(TOPIC)}"><span class="o"><span class="i" style="font-size:20px;padding:20px 8px">🔔 Activar avisos</span></span></a>
+ ${bt('📳 Enviar un aviso de prueba','rel','id="prueba"')}
+ <div class="msg" id="msg"></div>
+ <h2 style="margin-top:26px">🎨 Color de la app</h2>
+ <div class="colores">${COLORES.map(([k,n,c])=>`<button class="col${k===color?' on':''}" data-color="${k}" style="background:${c}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div>
+ <p class="dato" style="margin-top:30px">¿No tiene ntfy? <a href="${PLAY}" target="_blank" rel="noopener" style="color:var(--cl);font-weight:800">Descargarla de la Play Store</a></p>`;
+}
+
+function pinta(){
+ const h=(location.hash||'#inicio').slice(1);const[v,...rest]=h.split('-');const id=rest.join('-');
+ const V={inicio,favoritos,avisos,rally:()=>rally(busca(id)),tramos:()=>tramos(busca(id)),pilotos:()=>pilotos(busca(id))};
+ app.innerHTML=(V[v]||inicio)();
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(['favoritos','avisos'].includes(v)?v:'inicio')));
+}
+let ultimo='';
+addEventListener('hashchange',()=>{const h=location.hash;if(h!==ultimo){if(!/^#tramos/.test(h)){abierto=0;tipoP='publico'}scrollTo(0,0)}ultimo=h;pinta()});
+const gira=el=>{el.classList.remove('spin');void el.offsetWidth;el.classList.add('spin')};
+app.addEventListener('animationend',e=>e.target.classList.remove('spin'));
+app.addEventListener('click',e=>{
+ const b=e.target.closest('.bt');if(b)gira(b);
+ const cc=e.target.closest('[data-color]');
+ if(cc){color=cc.dataset.color;guarda('color',color);ponColor(color);pinta();return}
+ const s=e.target.closest('[data-fav]');
+ if(s){const n=s.dataset.fav;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];guarda('favs',favs);pinta();return}
+ if(!b)return;
+ if(b.id==='instalar'){const m=document.getElementById('msgi');
+  if(pedir){pedir.prompt();pedir.userChoice.then(c=>{if(c.outcome==='accepted'){pedir=null;m.textContent='¡Hecho! Ya tienes el icono en la pantalla de inicio.'}}).catch(()=>{})}
+  else m.innerHTML='Si no sale el aviso: toca los <b>tres puntos ⋮</b> de arriba a la derecha de Chrome y elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.';
+  return}
+ if(b.id==='activar'){guarda('avisosOk',true);setTimeout(pinta,1500);return}
+ if(b.id==='prueba'){const m=document.getElementById('msg');m.textContent='Enviando…';
+  fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:'🏁 Aviso de prueba: los avisos de Rally Asturias funcionan.',headers:{Title:'Rally Asturias'}})
+   .then(r=>{m.textContent=r.ok?'Aviso enviado. Si ntfy está activado, te sonará el móvil en unos segundos.':'No se pudo enviar. Prueba más tarde.'})
+   .catch(()=>{m.textContent='No se pudo enviar desde aquí. Comprueba la conexión a internet.'});return}
+ const d=b.dataset;
+ if(d.filtro){filtro=d.filtro;guarda('filtro',filtro);setTimeout(pinta,450);return}
+ if(d.tramo!=null){const i=+d.tramo;setTimeout(()=>{abierto=abierto===i?-1:i;tipoP='publico';pinta()},350);return}
+ if(d.tipop){setTimeout(()=>{tipoP=d.tipop;pinta()},350);return}
+ if(d.ir){setTimeout(()=>{location.hash=d.ir},400)}
+});
+let pedir=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedir=e});
+addEventListener('appinstalled',()=>{pedir=null;pinta()});
+try{D=JSON.parse(document.getElementById('datos').textContent)}catch(e){}
+pinta();
+fetch('data/rallies.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.resultados){D=j;pinta()}}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+
+</body>
+</html>
+<!-- BR4YN -->
