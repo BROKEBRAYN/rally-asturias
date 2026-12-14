@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rally Asturias">
 <title>Rally Asturias</title>
 <meta name="claude:search" content="App de móvil con los rallies de Asturias: próximos rallies, podio del mes con tiempos y coches, tramos con zonas de público y botón para llegar con Google Maps, pilotos favoritos y avisos. Estilo de carreras oscuro con rojo y botones metálicos con relieve.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -132,6 +134,9 @@ nav a.on{color:var(--cl)}nav a.on b{filter:none}
 {
 const TOPIC='rallyasturias-37bd0996';
 const PLAY='https://play.google.com/store/apps/details?id=io.heckel.ntfy';
+const APPSTORE='https://apps.apple.com/es/app/ntfy/id1625396347';
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const COMPARTIR='<svg width="18" height="22" viewBox="0 0 18 22" style="vertical-align:-4px"><path d="M9 1v13M4.5 5.5 9 1l4.5 4.5M5 9H2v12h14V9h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COLORES=[['rojo','Rojo','#e10600'],['azul','Azul','#1e6bff'],['verde','Verde','#00b34a'],['naranja','Naranja','#ff6a00'],['amarillo','Amarillo','#e0a800'],['morado','Morado','#8a2be2'],['rosa','Rosa','#ff2d8a'],['cian','Cian','#00a6c8']];
 const TIPOS={grande:'Grande',campeonato:'Campeonato de Asturias',pequeno:'Pequeño'};
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -233,12 +238,12 @@ function tramos(r){
 function filaPiloto(p){const on=favs.includes(p.piloto);
  return card(`<div class="pil"><div>${p.num?`<span class="num">${esc(p.num)}</span>`:''}${esc(p.piloto)}<small>${esc(p.coche)}${p.categoria?' · '+esc(p.categoria):''}</small></div>
   <button class="est${on?' on':''}" data-fav="${esc(p.piloto)}" aria-label="Favorito">★</button></div>
-  ${on?`<div class="aviso-p">${btA('🔔 Avisarme cuando corra',ntfyIntent(TOPIC+'-p-'+slug(p.piloto)),'r')}</div>`:''}`);}
+  ${on?`<div class="aviso-p">${IOS?bt('🔔 Avisarme cuando corra','r',`data-copiar="${TOPIC}-p-${slug(p.piloto)}"`)+'<div class="msg"></div>':btA('🔔 Avisarme cuando corra',ntfyIntent(TOPIC+'-p-'+slug(p.piloto)),'r')}</div>`:''}`);}
 function pilotos(r){
  if(!r)return rally(r);
  const L=r.inscritos||[];
  return `<div class="cab"><button class="volver" data-ir="rally-${esc(r.id)}">‹ Volver</button><h1>Pilotos inscritos ${L.length?`(${L.length})`:''}</h1><p>${esc(r.nombre)}</p></div>
- <p class="dato" style="margin:10px 0">Toca la estrella para seguir a un piloto. Después pulsa «Avisarme cuando corra» una vez.</p>
+ <p class="dato" style="margin:10px 0">Toca la estrella para seguir a un piloto. Después pulsa «Avisarme cuando corra» una vez${IOS?' y pega el nombre en ntfy con «+»':''}.</p>
  ${L.length?L.map(filaPiloto).join(''):card('<div class="vacio">La lista de inscritos de este rally no está publicada.</div>')}`;
 }
 function favoritos(){
@@ -255,21 +260,30 @@ function avisos(){
  const inst=matchMedia('(display-mode: standalone)').matches;
  return `<div class="cab"><h1>📲 Poner la app en el móvil</h1><p>Para tenerla con su icono, como cualquier otra app</p></div>
  ${inst?card('<div class="dato ok">✔ La app ya está en la pantalla de inicio.</div>')
+ :IOS?paso(1,'Ábrela en Safari','Con la brújula azul. En otros navegadores puede no salir la opción.')
+   +paso(2,'Pulsa el botón de compartir '+COMPARTIR,'Está abajo en el centro (o arriba a la derecha en iPad).')
+   +paso(3,'Elige «Añadir a pantalla de inicio»','Baja un poco en la lista si no lo ves. Luego pulsa «Añadir».')
  :bt('📲 Poner icono en el móvil','r rel','id="instalar"')+'<div class="msg" id="msgi"></div>'}
  <div class="cab" style="margin-top:14px"><h1>🔔 Activar avisos</h1><p>Solo hay que hacerlo una vez</p></div>
  ${card('<div class="dato" style="color:#fff"><span class="ok">✔ Gratis.</span> ntfy no pide cuenta, ni correo, ni Gmail, ni pagar nada. Solo instalar y pulsar «Suscribirse».</div>')}
  ${card(`<div class="top"><h3 style="font-size:17px">Estado de los avisos</h3>${act?'<span class="chip ok" style="margin:0;border-color:#c8f700">✔ ACTIVADOS</span>':'<span class="chip" style="margin:0">SIN ACTIVAR</span>'}</div>
   <div class="dato">${act?'Te llegarán aunque la app esté cerrada.':'Sigue los pasos de abajo.'}</div>`)}
  <h2>Cómo se hace</h2>
- ${paso(1,'Pulsa el botón grande «Activar avisos»','Se abre la Play Store con la app ntfy (gratis). Pulsa «Instalar».')}
+ ${IOS?`${paso(1,'Instala ntfy','Pulsa el botón de abajo, se abre la App Store. Pulsa «Obtener». Es gratis.')}
+ ${btA('🍏 ntfy en la App Store',APPSTORE,'w rel')}
+ ${paso(2,'Copia el nombre de los avisos','Pulsa el botón rojo. Se copia este nombre: <b class="mono" style="color:#fff">'+TOPIC+'</b>')}
+ ${bt('📋 Copiar nombre de los avisos','r rel','id="activar" data-copiar="'+TOPIC+'"')}<div class="msg"></div>
+ ${paso(3,'Pégalo en ntfy','Abre ntfy, pulsa «+», mantén el dedo en la casilla, «Pegar» y pulsa «Subscribe».')}
+ ${paso(4,'Pulsa «Permitir»','El iPhone pregunta si ntfy puede mandar avisos. ¡Listo!')}`
+ :`${paso(1,'Pulsa el botón grande «Activar avisos»','Se abre la Play Store con la app ntfy (gratis). Pulsa «Instalar».')}
  ${paso(2,'Vuelve aquí y púlsalo otra vez','Se abre ntfy. Pulsa «Suscribirse».')}
  ${paso(3,'Pulsa «Permitir»','El móvil pregunta si ntfy puede mandar avisos. ¡Listo!')}
- <a class="bt r rel" id="activar" href="${ntfyIntent(TOPIC)}"><span class="o"><span class="i" style="font-size:20px;padding:20px 8px">🔔 Activar avisos</span></span></a>
+ <a class="bt r rel" id="activar" href="${ntfyIntent(TOPIC)}"><span class="o"><span class="i" style="font-size:20px;padding:20px 8px">🔔 Activar avisos</span></span></a>`}
  ${bt('📳 Enviar un aviso de prueba','rel','id="prueba"')}
  <div class="msg" id="msg"></div>
  <h2 style="margin-top:26px">🎨 Color de la app</h2>
  <div class="colores">${COLORES.map(([k,n,c])=>`<button class="col${k===color?' on':''}" data-color="${k}" style="background:${c}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div>
- <p class="dato" style="margin-top:30px">¿No tiene ntfy? <a href="${PLAY}" target="_blank" rel="noopener" style="color:var(--cl);font-weight:800">Descargarla de la Play Store</a></p>`;
+ <p class="dato" style="margin-top:30px">¿No tiene ntfy? <a href="${IOS?APPSTORE:PLAY}" target="_blank" rel="noopener" style="color:var(--cl);font-weight:800">Descargarla de la ${IOS?'App Store':'Play Store'}</a></p>`;
 }
 
 function pinta(){
@@ -292,6 +306,12 @@ app.addEventListener('click',e=>{
  if(b.id==='instalar'){const m=document.getElementById('msgi');
   if(pedir){pedir.prompt();pedir.userChoice.then(c=>{if(c.outcome==='accepted'){pedir=null;m.textContent='¡Hecho! Ya tienes el icono en la pantalla de inicio.'}}).catch(()=>{})}
   else m.innerHTML='Si no sale el aviso: toca los <b>tres puntos ⋮</b> de arriba a la derecha de Chrome y elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.';
+  return}
+ if(b.dataset.copiar){const t=b.dataset.copiar,m=b.nextElementSibling;
+  const ok=()=>{if(m)m.textContent='Copiado: '+t+'. Ahora abre ntfy, pulsa «+» y pégalo.'};
+  const mal=()=>{if(m)m.textContent='No se pudo copiar solo. Escríbelo en ntfy tal cual: '+t};
+  if(b.id==='activar')guarda('avisosOk',true);
+  try{navigator.clipboard.writeText(t).then(ok,mal)}catch(e){mal()}
   return}
  if(b.id==='activar'){guarda('avisosOk',true);setTimeout(pinta,1500);return}
  if(b.id==='prueba'){const m=document.getElementById('msg');m.textContent='Enviando…';
