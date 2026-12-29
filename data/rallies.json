@@ -1,6 +1,20 @@
 {
- "actualizado": "2026-12-28",
- "proximos": [],
+ "actualizado": "2026-12-29",
+ "proximos": [
+  {
+   "id": "6-de-marzo-rally-soloescort-14-2027",
+   "nombre": "6 de marzo: Rally SOLOEscort 14",
+   "fecha": "2027-05-16",
+   "lugar": "Asturias",
+   "tipo": "grande",
+   "nuevo": true,
+   "fuente": "https://fapaonline.es/calendario-de-competiciones/",
+   "podio": [],
+   "tramos": [],
+   "inscritos": [],
+   "visto_el": "2026-12-29"
+  }
+ ],
  "resultados": [
   {
    "id": "cangas-2026",
@@ -45,6 +59,8 @@
    "inscritos": []
   }
  ],
- "vistos": [],
+ "vistos": [
+  "6-de-marzo-rally-soloescort-14-2027"
+ ],
  "avisados": []
 }
