@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31",
+ "actualizado": "2027-01-01",
  "proximos": [
   {
    "id": "6-de-marzo-rally-soloescort-14-2027",
@@ -15,50 +15,7 @@
    "visto_el": "2026-12-29"
   }
  ],
- "resultados": [
-  {
-   "id": "cangas-2026",
-   "nombre": "37º Rally Cangas – Contratas Souto",
-   "fecha": "2026-12-05",
-   "lugar": "Cangas del Narcea",
-   "tipo": "campeonato",
-   "fuente": "https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/",
-   "podio": [
-    {
-     "pos": 1,
-     "piloto": "Alberto Ordóñez",
-     "copiloto": "Pablo Sánchez",
-     "coche": "Lancia Ypsilon HF",
-     "categoria": "Rally2",
-     "tiempo": "1:03:47.3",
-     "dif": "",
-     "ficha": "https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"
-    },
-    {
-     "pos": 2,
-     "piloto": "David Rodríguez",
-     "copiloto": "Javier Fernández",
-     "coche": "",
-     "categoria": "",
-     "tiempo": "",
-     "dif": "",
-     "ficha": "https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"
-    },
-    {
-     "pos": 3,
-     "piloto": "José Manuel Martínez",
-     "copiloto": "Irene Serrano",
-     "coche": "",
-     "categoria": "",
-     "tiempo": "",
-     "dif": "",
-     "ficha": "https://fapaonline.es/ordonez-y-sanchez-sentencian-el-campeonato-de-asturias-con-una-autoridad-incontestable-en-cangas/"
-    }
-   ],
-   "tramos": [],
-   "inscritos": []
-  }
- ],
+ "resultados": [],
  "vistos": [
   "6-de-marzo-rally-soloescort-14-2027"
  ],
